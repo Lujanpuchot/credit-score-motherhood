@@ -15,7 +15,7 @@ The code expects these files in `data/raw`, with the names they have on the webs
 
 The file names are the ones the website uses, including the space in the middle of the spending file.
 
-The questionnaires of the core survey and of the Credit Access module are on the same site. The variables used here are:
+The questionnaires of the core survey and of the Credit Access and Household Spending modules are on the same site. The variables used here are:
 
 | Variable | Question |
 |---|---|
@@ -26,20 +26,26 @@ The questionnaires of the core survey and of the Credit Access module are on the
 | `Q45new_1`-`Q45new_5` | People living in the household: partner, children 25 or older, 18 to 24, 6 to 17, 5 or younger |
 | `Q47` | Household income in eleven brackets |
 | `Q32`, `Q36`, `Q43`, `Q10_1`-`Q10_10`, `_STATE` | Age, education, home tenure, employment situation, state of residence |
+| `Q30new` | Percent chance of not being able to make a debt payment over the next three months |
+| `Q46` | How financial decisions are made in the household (1 someone else makes all of them, 3 shared equally, 5 the respondent makes all of them); not asked of respondents who live alone |
+| `QNUM1`-`QNUM3`, `QNUM5`, `QNUM6`, `QNUM8` | Five arithmetic questions and one on interest and inflation, asked of new respondents |
+| `QRA1` | Willingness to take risks in financial matters (1 not willing at all to 7 very willing), added in April 2015 |
 
-The credit module has skip patterns that matter for how the answers are read. `N3` is put only to respondents who report holding a credit card in `N1`, `N15` only to those who report at least one debt product, and `N9` only for the first five items of `N4`, so `N9_6` is empty for everyone and a refusal to refinance is recorded in `N11` instead.
+The scripts also read columns that are not questions: `userid`, `date` (the month of the interview, as YYYYMM), `weight` (the survey weight, in the core file and in the Credit Access file) and `_REGION_CAT` (the region of residence, which the estimates do not use). The estimates use the weight of the Credit Access file.
+
+The credit module has skip patterns that matter for how the answers are read. `N3` is put only to respondents who report holding a credit card in `N1`, `N15` only to those who report at least one debt product, and `N9` for every item of `N4` except refinancing, so `N9_6` is empty for everyone and a refusal to refinance is recorded in `N11` instead. `N7` is put to respondents who applied for at least one kind of credit in `N4`, about the kinds they did not apply for. `N6` is put, since June 2014, to respondents who applied for none and said in `N5` that they did not expect to be approved. The other respondents who applied for none answer neither question.
 
 | Variable | Question |
 |---|---|
 | `N1_1`, `N2_1` | Holds a credit card; dollars owed on cards |
 | `N3` | Reached the limit of a credit card in the past twelve months |
 | `N4_1`-`N4_7` | Applied for each kind of credit in the past twelve months |
-| `N6_1`-`N6_8`, `N7_1`-`N7_7` | Needed a kind of credit and did not apply, expecting to be turned down (the same question in two formats) |
+| `N6_1`-`N6_8`, `N7_1`-`N7_7` | Needed a kind of credit and did not apply, expecting to be turned down (the same question in two formats, `N6` for respondents who applied for none and `N7` for those who applied for at least one) |
 | `N9_1`-`N9_7`, `N11` | How each request ended; whether a refinancing was granted |
 | `N14_1`-`N14_4` | Accounts closed and credit limits cut during the year |
-| `N15`, `N16` | Late on a loan payment by more than 30 and more than 90 days |
+| `N15`, `N16` | Late on a loan payment by more than 30 and more than 90 days in the past twelve months |
 | `N21_1`, `N21_4` | Percent chance that a new card, or an increase in a card limit, would be granted |
-| `N23` | When the score was last checked |
+| `N23` | When the score was last checked (1 less than a month ago, 2 one to six months, 3 six to twelve months, 4 one to two years, 5 more than two years, 6 never checked) |
 | `N24`, `N25` | Percent chance of needing $2,000 for an unexpected expense, and of being able to come up with it |
 | `qsp5_1`-`qsp5_9` | Share of monthly household spending by category |
 | `qsp14new`, `qsp15new` | How variable household income is from month to month, and by how much |
