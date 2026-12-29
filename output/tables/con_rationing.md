@@ -1,4 +1,4 @@
-| Product | Group | Asked (%) | Refused when asked (%) | Needed it, did not ask (%) | N asked | N unmet |
+| Product | Group | Asked (%) | Refused when asked (%) | Needed it, did not ask (% of those answering N6 or N7) | N asked | N answering N6 or N7 |
 |:---|---:|---:|---:|---:|---:|---:|
 | Auto loan | No children | 14.3 | 5.3 | 7.4 | 1089 | 3000 |
 | Auto loan | Father, alone | 11.6 |  | 19.8 | 15 | 53 |
@@ -35,3 +35,5 @@
 | Student loan | Father, partnered | 3.5 | 5.2 | 1.2 | 61 | 890 |
 | Student loan | Mother, alone | 12.3 | 0.0 | 2.3 | 50 | 311 |
 | Student loan | Mother, partnered | 5.0 | 11.8 | 1.5 | 71 | 780 |
+
+N7 is put to respondents who applied for at least one kind of credit, about kinds they did not apply for. N6 is put, since June 2014, to respondents who applied for none and said they expected to be turned down. The other respondents who applied for none answer neither question and are left out of the share who needed credit and did not ask. Refusal rates are left blank where fewer than thirty in the group asked for that kind of credit.

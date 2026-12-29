@@ -1,4 +1,4 @@
-| Group | At the limit | Median balance ($) | N |
+| Group | At the limit | Median balance ($), unweighted | N |
 |:---|---:|---:|---:|
 | No children | no |  2,000 | 4931 |
 | No children | yes |  8,000 | 769 |

@@ -10,3 +10,5 @@
 | Bachelor's degree or more | 0.52 | 0.52 | 0.65 | 0.58 |
 | Working full time | 0.63 | 0.51 | 0.88 | 0.49 |
 | Age | 39.7 | 52.5 | 42.2 | 55.6 |
+
+Unweighted means of the person-years in each group.

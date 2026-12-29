@@ -4,11 +4,12 @@
 # Input:  data/derived/analysis_sample.rds
 # Output: output/tables/con_*.md and .tex, output/figures/rationing.png
 #
-# 05_mechanism.R leaves the gap sitting in how much of the card limit is used.
-# Utilization is a ratio, and that result says nothing about which side of it
-# moves. This script looks at the parts of the survey that speak to the
-# denominator: what each family type asks for, what it is refused, what it says
-# it needed and never asked for, and what it could draw on instead.
+# 05_mechanism.R shows that mothers raising children alone reach the limit of a
+# card more often, and that this accounts for part of the gap. Utilization is a
+# ratio, and that result says nothing about which side of it moves. This script
+# looks at the parts of the survey that speak to the denominator: what each
+# family type asks for, what it is refused, what it says it needed and never
+# asked for, and what it could draw on instead.
 
 library(dplyr)
 library(fixest)
@@ -38,6 +39,12 @@ pct <- function(x) ifelse(is.na(x), "", sprintf("%.1f", 100 * x))
 # turned down (N6 and N7, which ask the same thing in two formats and are never
 # both answered). Read together they separate a refusal from a demand that never
 # reaches the lender.
+#
+# N7 is put to respondents who applied for at least one kind of credit, about
+# kinds they did not apply for. N6 is put, since June 2014, to respondents who
+# applied for none and said they expected to be turned down. The other
+# respondents who applied for none answer neither question, so the share who
+# needed credit and did not ask is a share of those who answer N6 or N7.
 
 products <- c("New credit card", "Mortgage or home loan", "Auto loan",
               "Card limit increase", "Loan limit increase", "Mortgage refinance",
@@ -75,18 +82,26 @@ tab <- rationing %>%
   transmute(Product = product, Group = as.character(family_type),
             `Asked (%)` = pct(share_asked),
             `Refused when asked (%)` = pct(share_refused),
-            `Needed it, did not ask (%)` = pct(share_unmet),
-            `N asked` = n_asked, `N unmet` = n_unmet) %>%
+            `Needed it, did not ask (% of those answering N6 or N7)` = pct(share_unmet),
+            `N asked` = n_asked, `N answering N6 or N7` = n_unmet) %>%
   arrange(Product)
-write_md_table(tab, file.path(DIR_TABLES, "con_rationing.md"))
+write_md_table(
+  tab, file.path(DIR_TABLES, "con_rationing.md"),
+  note = paste("N7 is put to respondents who applied for at least one kind of credit, about kinds",
+               "they did not apply for. N6 is put, since June 2014, to respondents who applied for",
+               "none and said they expected to be turned down. The other respondents who applied for",
+               "none answer neither question and are left out of the share who needed credit and did",
+               "not ask. Refusal rates are left blank where fewer than thirty in the group asked for",
+               "that kind of credit."))
 
 cat("\nRationing by product:\n")
 print(as.data.frame(tab), row.names = FALSE)
 
 # The same four margins for the card, with the usual controls. The raw gaps in
-# the table above are large; most of them do not survive income and
-# homeownership, and the cells that carry the refusal rates are small. This is
-# the honest version of that panel.
+# the table above are large and the cells that carry the refusal rates are
+# small. For mothers raising children alone, about half of the gap in needing a
+# card and not asking and most of the gap in needing a limit increase go once
+# the controls are in.
 asked_limit   <- sample$N4_4
 refused_limit <- if_else(asked_limit == 1, as.integer(sample$N9_4 == 3), NA_integer_)
 
@@ -102,7 +117,7 @@ setFixest_dict(c(
   expect_card = "Expects a card to be granted", expect_limit = "Expects an increase to be granted",
   income_bracket = "Household income bracket", age = "Age", owner = "Homeowner",
   hispanic = "Hispanic", race_black = "Black", credit_score_band = "Credit score band",
-  family_type = "", state = "State", year = "Year", userid = "Respondent"
+  FAMILY_TYPE_LABELS, state = "State", year = "Year", userid = "Respondent"
 ))
 
 save_table <- function(models, name) {
@@ -134,11 +149,12 @@ save_table(list(
 # 2. The denominator ----
 
 # The survey never asks for the credit limit, so it cannot be measured directly.
-# What it does give is the balance, and the balance at which a group reports
-# having reached the limit is informative about how large the limit is: a
-# household that hits the ceiling owing less has a lower ceiling.
+# It gives the current balance on all cards (N2) and whether the respondent
+# reached the limit of a card in the past 12 months (N3). A lower balance among
+# those who reached a limit suggests a lower limit. The balance is not the
+# amount owed when the limit was reached. The medians are unweighted.
 
-cat("\nCard balance among cardholders who paid on time, by whether they reached the limit:\n")
+cat("\nCard balance among cardholders not late in the past 12 months, by whether they reached the limit:\n")
 balance <- sample %>%
   filter(has_card == 1, late_30_days == 0, !is.na(maxed_out), !is.na(card_balance)) %>%
   group_by(family_type, maxed_out) %>%
@@ -149,15 +165,22 @@ write_md_table(
   balance %>%
     transmute(Group = as.character(family_type),
               `At the limit` = ifelse(maxed_out == 1, "yes", "no"),
-              `Median balance ($)` = format(median, big.mark = ","), N = n),
+              `Median balance ($), unweighted` = format(median, big.mark = ","), N = n),
   file.path(DIR_TABLES, "con_balance.md"))
 
 # 3. What there is to fall back on ----
 
-# Two questions asked of everyone: the percent chance of needing $2,000 for an
-# unexpected expense in the next month, and the percent chance of being able to
-# come up with it. The second is the buffer, from any source. A household with
-# no buffer is one whose card balance does not come down.
+# Two questions asked of everyone since October 2015: the percent chance of
+# needing $2,000 for an unexpected expense in the next month, and the percent
+# chance of being able to come up with it. The second is the buffer, from any
+# source. A household with no buffer is one whose card balance does not come
+# down.
+#
+# Columns 3 to 5 use the Household Spending module and need an interview of
+# that module in the same calendar year. Column 4 also needs the ninth spending
+# category (qsp5_9), which starts in 2015 and which some respondents leave
+# blank. Column 5 needs the question on income variability, which also starts in
+# 2015. The number of observations therefore differs across the columns.
 
 save_table(list(
   feols(xpd(need_2000 ~ family_type + income_bracket + ..c | state + year, ..c = controls),
@@ -182,7 +205,7 @@ print(as.data.frame(sample %>% group_by(family_type) %>%
 # 4. Whether the pessimism is warranted ----
 
 # Respondents also give the percent chance that a request of theirs would be
-# granted. Column 1 is the raw gap and column 2 adds the score band they report,
+# granted. Column 1 has the usual controls and column 2 adds the band they report,
 # which is what a lender would look at. If the gap goes when the band is held
 # fixed, the expectation is in line with the record rather than below it.
 
@@ -202,8 +225,9 @@ save_table(list(
 # The core survey asks everyone, every month, for the percent chance that they
 # will not be able to make one of their debt payments over the next three
 # months. Read against what actually happens to them it is a second reading of
-# the same household, and it behaves differently from the expectation of being
-# approved: that one lines up with the score band, this one does not.
+# the same household. Column 1 is the gap by family type in that answer and
+# column 2 holds the score band fixed. For mothers raising children alone the
+# gap falls by more than half between the two columns.
 
 cat("\nExpected chance of missing a payment, against the share who were late:\n")
 print(as.data.frame(sample %>% group_by(family_type) %>%
@@ -213,7 +237,10 @@ print(as.data.frame(sample %>% group_by(family_type) %>%
 
 # Column 3 asks whether numeracy and willingness to take financial risks explain
 # any of this, and column 4 puts them into the utilization regression, which is
-# the result the rest of the argument rests on.
+# the result the rest of the argument rests on. Both exist only for respondents
+# who entered the panel from April 2015 on, when the last numeracy question
+# (QNUM8) and the risk question (QRA1) were added, so columns 3 and 4 are
+# estimated on those respondents.
 save_table(list(
   feols(xpd(miss_payment_chance ~ family_type + income_bracket + ..c | state + year, ..c = controls),
         sample, weights = ~w),
@@ -245,7 +272,8 @@ p <- ggplot(fig, aes(100 * share, product, colour = family_type)) +
   facet_wrap(~margin, scales = "free_x") +
   scale_colour_manual(values = c("Mother, alone" = "#9B2335", "No children" = "#8C8C8C"),
                       name = NULL) +
-  labs(x = "Percent of the group", y = NULL,
+  labs(x = "Left: percent of those who answer whether they needed it. Right: percent of those who applied.",
+       y = NULL,
        title = "Credit needed and never asked for, and credit refused",
        subtitle = paste("Weighted shares, no controls. Refusal is shown where at least thirty",
                         "people in the cell applied for that kind of credit.")) +

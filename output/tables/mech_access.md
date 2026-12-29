@@ -1,9 +1,10 @@
 |   | (1) | (2) |
 |:---|---:|---:|
-| family_typeFather, alone | -0.020 (0.068) | 0.147** (0.067) |
-| family_typeFather, partnered | 0.038* (0.020) | 0.028 (0.019) |
-| family_typeMother, alone | 0.096*** (0.035) | -0.008 (0.037) |
-| family_typeMother, partnered | 0.034 (0.022) | 0.050** (0.024) |
+| Dependent Var. | Applied for credit | Application rejected |
+| Father, alone | -0.020 (0.068) | 0.147** (0.067) |
+| Father, partnered | 0.038* (0.020) | 0.028 (0.019) |
+| Mother, alone | 0.096*** (0.035) | -0.008 (0.037) |
+| Mother, partnered | 0.034 (0.022) | 0.050** (0.024) |
 | Household income bracket | 0.016*** (0.003) | -0.027*** (0.003) |
 | Age | -0.004*** (0.0006) | -0.0004 (0.0006) |
 | Homeowner | -0.017 (0.016) | -0.100*** (0.019) |

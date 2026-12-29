@@ -55,8 +55,9 @@ sample <- sample %>%
     maxed_out = as.integer(maxed_out),
 
     # Applied for any of the seven kinds of credit the module asks about. How the
-    # request ended is not asked about refinancing, so an application with no
-    # answer on that side is left missing rather than counted as not rejected.
+    # request ended is in N9 for every kind except refinancing, which is followed
+    # up in N11. rejected uses N9 only: it does not count a refused refinancing,
+    # and an application with no answer in N9 is left missing.
     applied       = as.integer(rowSums(across(starts_with("N4_"), ~ .x == 1), na.rm = TRUE) > 0),
     outcome_known = rowSums(!is.na(across(starts_with("N9_")))) > 0,
     rejected      = if_else(applied == 1 & outcome_known,
@@ -64,12 +65,15 @@ sample <- sample %>%
                             NA_integer_),
 
     # Five arithmetic questions and one on the real interest rate, scored as the
-    # number of correct answers. They are asked as a block, so a respondent who
-    # left any of them blank is left missing rather than counted as wrong.
+    # number of correct answers. A respondent who left any of them blank is left
+    # missing rather than counted as wrong. QNUM8 was added in April 2015, so the
+    # score is missing for every respondent who entered the panel before then.
     numeracy = (QNUM1 == 150) + (QNUM2 == 242) + (QNUM3 == 10) +
                (QNUM5 == 100) + (QNUM6 == 5) + (QNUM8 == 3),
     risk_tolerance = QRA1,                     # 1 not willing at all to 7 very willing
-    decides_alone  = as.integer(Q46 >= 4),     # makes all of the household's financial decisions
+    # Q46 is who makes the household's financial decisions, on a 1 to 5 scale.
+    # 4 and 5 are more than an equal share.
+    decides_alone  = as.integer(Q46 >= 4),
 
     # What the monthly budget is committed to. Housing, utilities and food are
     # what a household cannot postpone when something happens; recreation and
@@ -79,9 +83,10 @@ sample <- sample %>%
     income_variable     = as.integer(income_variability >= 3),
 
     # Survey weight. The sample is defined by answering the credit module, so
-    # that module's weight is the one that makes it representative. The spending
-    # module has its own weight, which is not in the public file, so the columns
-    # that use spending variables are weighted with this one too.
+    # that module's weight is the one used. It is not adjusted for dropping the
+    # respondents who do not report a band. The spending module has its own
+    # weight, which is not in the public file, so the columns that use spending
+    # variables are weighted with this one too.
     w = weight_credit,
 
     # Graduate degrees pooled; "other" left missing.

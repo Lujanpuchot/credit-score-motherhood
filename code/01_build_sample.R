@@ -1,8 +1,8 @@
 # 01_build_sample.R
-# Person-year dataset from the SCE core survey and its Credit Access module,
-# 2013-2019.
+# Person-year dataset from the SCE core survey and its Credit Access and
+# Household Spending modules, 2013-2019.
 #
-# Input:  the three Excel files listed in 00_config.R
+# Input:  the four Excel files listed in 00_config.R
 # Output: data/derived/sce_person_year.rds
 
 library(dplyr)
@@ -69,6 +69,8 @@ credit_year <- credit %>%
          month_credit       = month,
          weight_credit      = weight,   # survey weight of the credit module, the one this sample is defined by
          credit_score_band  = N22,   # 1 below 620 ... 5 above 760, 6 don't know
+         # last checked: 1 and 2 within six months, 3 six months to a year ago,
+         # 4 one to two years ago, 5 over two years ago, 6 never checked
          score_last_checked = N23,
          late_30_days       = N15,   # asked of respondents with at least one debt product
          late_90_days       = N16,
@@ -76,9 +78,12 @@ credit_year <- credit %>%
          card_balance       = N2_1,  # dollars owed on cards, asked of cardholders
          maxed_out          = N3,    # reached the limit of a card, asked of cardholders
          starts_with("N4_"),         # applied for each kind of credit
+         # N7 is put to respondents who applied for at least one kind, about kinds
+         # they did not apply for. N6 is put, since June 2014, to respondents who
+         # applied for none and said they expected to be turned down.
          starts_with("N6_"),         # needed it and did not apply, expecting a refusal
          starts_with("N7_"),         # the same question in its other format
-         starts_with("N9_"),         # and how the request ended, for the first five
+         starts_with("N9_"),         # and how the request ended, for every kind but refinancing
          refinance_granted  = N11,   # refinancing is followed up here and not in N9
          starts_with("N14_"),        # accounts closed and limits cut during the year
          expect_card   = N21_1,      # percent chance a new card would be granted

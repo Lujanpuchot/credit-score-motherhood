@@ -4,10 +4,11 @@
 # Input:  data/derived/analysis_sample.rds
 # Output: output/tables/reg_*.md and reg_*.tex
 #
-# Estimates are weighted with the survey weight of the credit module, which is
-# what makes the sample representative of U.S. household heads: the sample is
-# defined by having answered that module. Standard errors are clustered by
-# respondent, because a third of respondents appear in two calendar years.
+# Estimates are weighted with the survey weight of the credit module. The
+# sample is the respondents to that module who report a score band. Those who
+# answer "don't know" are left out in 02_analysis_sample.R, and the weights are
+# not adjusted for their exclusion. Standard errors are clustered by respondent,
+# because a third of respondents appear in two calendar years.
 #
 # The outcome is a band, not a number, so ordinary least squares imposes that
 # the distance from "below 620" to "620-679" is the same as from "720-760" to
@@ -29,7 +30,7 @@ setFixest_dict(c(
   partner = "Partner", income_bracket = "Household income bracket",
   n_children_under18 = "Number of children", youngest_under6 = "Youngest under 6",
   age = "Age", owner = "Homeowner", hispanic = "Hispanic", race_black = "Black",
-  family_type = "", state = "State", year = "Year", userid = "Respondent"
+  FAMILY_TYPE_LABELS, state = "State", year = "Year", userid = "Respondent"
 ))
 
 controls <- c("age", "education", "employment", "owner", "hispanic", "race_black")
@@ -51,8 +52,8 @@ save_table <- function(models, name) {
 
 # Column 1 is the raw gap. Income is added on its own because it is the obvious
 # confounder and it is worth seeing how much of the gap it absorbs. The last two
-# columns show what the weights do: the gap is the same weighted and unweighted,
-# so the result is not an artifact of who answers the survey.
+# columns show what the weights do: the gap is about the same weighted and
+# unweighted.
 
 gap <- list(
   feols(credit_score_band ~ female, sample, weights = ~w),
@@ -93,6 +94,11 @@ save_table(children, "reg_children")
 # reference, respondents without children, and makes the comparison that matters
 # --- a mother raising children alone against a father doing the same --- a
 # difference between two coefficients that can be tested directly.
+#
+# The number of observations falls from column to column because of missing
+# values: income in column 2, the controls in column 3 and the state in column
+# 4. Most of the fall in column 3 is respondents whose home tenure is "other",
+# who have no value of owner (02_analysis_sample.R).
 
 family <- list(
   feols(credit_score_band ~ family_type, sample, weights = ~w),
@@ -114,6 +120,17 @@ d  <- coef(full)[k[1]] - coef(full)[k[2]]
 se <- sqrt(V[k[1], k[1]] + V[k[2], k[2]] - 2 * V[k[1], k[2]])
 cat(sprintf("\nMother alone minus father alone: %.3f bands (se %.3f, t %.2f, p %.3f)\n",
             d, se, d / se, 2 * pnorm(-abs(d / se))))
+
+# The same contrast in the same model without the survey weights. Both are saved
+# in reg_contrast.md.
+unweighted <- feols(xpd(credit_score_band ~ family_type + income_bracket + ..ctrl | state + year,
+                        ..ctrl = controls), sample)
+Vu  <- vcov(unweighted, cluster = ~userid)
+du  <- coef(unweighted)[k[1]] - coef(unweighted)[k[2]]
+seu <- sqrt(Vu[k[1], k[1]] + Vu[k[2], k[2]] - 2 * Vu[k[1], k[2]])
+write_md_table(rbind(contrast_row("Column 4 of reg_family_type", d, se, nobs(full)),
+                     contrast_row("Same model without the survey weights", du, seu, nobs(unweighted))),
+               file.path(DIR_TABLES, "reg_contrast.md"))
 
 # 4. How many children, and how young ----
 
@@ -150,8 +167,12 @@ ord <- MASS::polr(band ~ family_type + income_bracket, data = ord_data,
                   weights = ord_data$w, Hess = TRUE, method = "logistic")
 
 ord_se <- sqrt(diag(sandwich::vcovCL(ord, cluster = ord_data$userid)))
+
+# Row labels come from the dictionary above, as in the other tables.
+ord_labels <- getFixest_dict()[names(coef(ord))]
+stopifnot(!anyNA(ord_labels))
 ord_tab <- data.frame(
-  Term        = names(coef(ord)),
+  Term        = unname(ord_labels),
   Estimate    = sprintf("%.3f", coef(ord)),
   `Std Error` = sprintf("(%.3f)", ord_se[names(coef(ord))]),
   z           = sprintf("%.2f", coef(ord) / ord_se[names(coef(ord))]),

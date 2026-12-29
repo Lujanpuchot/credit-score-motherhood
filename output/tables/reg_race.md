@@ -1,5 +1,6 @@
 |   | (1) | (2) |
 |:---|---:|---:|
+| Dependent Var. | Credit score band | Credit score band |
 | Constant | 4.02*** (0.029) |    |
 | Female | -0.500*** (0.045) | -0.150*** (0.038) |
 | Black | -1.18*** (0.119) | -0.643*** (0.093) |

@@ -1,18 +1,19 @@
 |   | (1) | (2) |
 |:---|---:|---:|
-| family_typeFather, alone | 0.054 (0.163) | 0.022 (0.171) |
-| family_typeFather, partnered | -0.098** (0.050) | -0.100** (0.047) |
-| family_typeMother, alone | -0.609*** (0.092) | -0.409*** (0.098) |
-| family_typeMother, partnered | -0.441*** (0.061) | -0.338*** (0.064) |
-| Household income bracket | 0.109*** (0.008) | 0.079*** (0.008) |
+| Dependent Var. | Credit score band | Credit score band |
+| Father, alone | 0.141 (0.176) | 0.022 (0.171) |
+| Father, partnered | -0.112** (0.055) | -0.100** (0.047) |
+| Mother, alone | -0.527*** (0.103) | -0.409*** (0.098) |
+| Mother, partnered | -0.436*** (0.066) | -0.338*** (0.064) |
+| Household income bracket | 0.090*** (0.009) | 0.079*** (0.008) |
 | Age | 0.007*** (0.002) | 0.006*** (0.002) |
-| Homeowner | 0.656*** (0.050) | 0.550*** (0.049) |
-| Hispanic | -0.157** (0.067) | -0.131** (0.064) |
-| Black | -0.639*** (0.064) | -0.556*** (0.065) |
+| Homeowner | 0.669*** (0.053) | 0.550*** (0.049) |
+| Hispanic | -0.169** (0.070) | -0.131** (0.064) |
+| Black | -0.627*** (0.071) | -0.556*** (0.065) |
 | Reached the card limit |    | -1.16*** (0.049) |
 | Fixed-Effects |  |  |
 | State | Yes | Yes |
 | Year | Yes | Yes |
 | S.E.: Clustered | by: Respondent | by: Respondent |
-| Observations | 9,609 | 7,863 |
-| R2 | 0.319 | 0.387 |
+| Observations | 7,863 | 7,863 |
+| R2 | 0.281 | 0.387 |

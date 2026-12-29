@@ -1,5 +1,6 @@
 |   | (1) | (2) | (3) | (4) |
 |:---|---:|---:|---:|---:|
+| Dependent Var. | Credit score band | Credit score band | Credit score band | Credit score band |
 | Constant | 1.65*** (0.132) |    | 1.62*** (0.121) |    |
 | Number of children | -0.0003 (0.038) | -0.008 (0.034) |    |    |
 | Female | -0.483*** (0.129) | -0.344*** (0.108) | -0.536*** (0.091) | -0.390*** (0.082) |

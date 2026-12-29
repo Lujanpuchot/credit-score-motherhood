@@ -1,5 +1,6 @@
 |   | (1) | (2) | (3) | (4) | (5) |
 |:---|---:|---:|---:|---:|---:|
+| Dependent Var. | Credit score band | Credit score band | Credit score band | Credit score band | Credit score band |
 | Constant | 3.90*** (0.028) | 2.53*** (0.062) | 1.56*** (0.205) |    |    |
 | Female | -0.576*** (0.044) | -0.323*** (0.041) | -0.163*** (0.037) | -0.169*** (0.036) | -0.180*** (0.027) |
 | Household income bracket |    | 0.202*** (0.007) | 0.140*** (0.009) | 0.135*** (0.009) | 0.130*** (0.007) |
